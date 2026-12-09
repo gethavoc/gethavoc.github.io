@@ -56,8 +56,8 @@ nav a:hover { color: var(--ink); }
 
 /* hero */
 .hero { padding: clamp(3rem, 8vw, 6rem) 0 3rem; text-align: center; }
-.spinner { width: 96px; height: 96px; margin: 0 auto 1rem; }
-.spinner div { width: 64px; height: 64px; transform: scale(1.5); transform-origin: 0 0; background: url("assets/h-spin.png") 0 0 / 640px 512px no-repeat; }
+.spinner { width: 110px; margin: 0 auto 1.25rem; }
+.spinner img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 24px rgba(var(--accent-rgb), .45)); }
 .hero h1 { margin: 0; font-weight: 800; letter-spacing: -.055em; line-height: .88; font-size: clamp(4.5rem, 18vw, 12rem);
   background: linear-gradient(100deg, rgb(120,160,240) 0%, var(--accent) 30%, rgb(235,243,255) 50%, var(--accent) 70%, rgb(120,160,240) 100%);
   background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 6s linear infinite; }
@@ -165,7 +165,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
 
 <header>
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/logo2.png" alt="">havoc</a>
+    <a class="brand" href="#top"><img src="assets/logo-h.png" alt="">havoc</a>
     <nav aria-label="Main">
       <a href="#details">Details</a>
       <a href="#pricing">Pricing</a>
@@ -181,7 +181,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
 <main id="top">
   <div class="hero">
     <div class="wrap">
-      <div class="spinner" role="img" aria-label="Rotating Havoc logo"><div id="spin"></div></div>
+      <div class="spinner"><img src="assets/logo-h.png" alt="Havoc logo"></div>
       <h1>havoc</h1>
       <!-- TODO: edit tagline -->
       <p class="sub">Clean visuals, deep configs and a menu built to stay out of your way.</p>
@@ -307,10 +307,6 @@ var LINKS = {
   // ticker: duplicate for seamless loop
   var tr = document.getElementById("track"); tr.innerHTML += tr.innerHTML;
 
-  // spinning H sprite (75 frames, 10 cols, 64px)
-  var sp = document.getElementById("spin"), f = 0, last = 0;
-  function show(i) { sp.style.backgroundPosition = (-(i % 10) * 64) + "px " + (-Math.floor(i / 10) * 64) + "px"; }
-  show(0);
 
   // reveal on scroll
   var io = new IntersectionObserver(function (es) {
@@ -373,7 +369,6 @@ var LINKS = {
   size(); addEventListener("resize", size);
 
   function loop(t) {
-    if (t - last >= 1000 / 24) { last = t; f = (f + 1) % 75; show(f); }
     gx += (tx - gx) * .08; gy += (ty - gy) * .08;
     tiltStep(t);
     var ox = (gx - W / 2) / W, oy = (gy - H / 2) / H;
