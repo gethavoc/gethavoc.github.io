@@ -35,7 +35,8 @@ a { color: inherit; }
 /* buttons */
 .btn { position: relative; display: inline-flex; align-items: center; gap: .5rem; padding: .85rem 1.6rem; border-radius: 12px; font-weight: 600; text-decoration: none;
   border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); overflow: hidden; transition: transform .2s, border-color .2s, box-shadow .2s; }
-.btn:hover { transform: translateY(-2px); border-color: rgba(var(--accent-rgb), .6); }
+.btn { transform: translate(var(--bx,0px), var(--by,0px)); }
+.btn:hover { transform: translate(var(--bx,0px), calc(var(--by,0px) - 2px)); border-color: rgba(var(--accent-rgb), .6); }
 .btn.primary { background: var(--accent); color: rgb(10,10,10); border-color: var(--accent); box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .5); animation: pulse 2.8s infinite; }
 .btn.primary::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: sheen 3.6s infinite; }
 .btn svg { width: 18px; height: 18px; fill: currentColor; }
@@ -66,15 +67,9 @@ nav a:hover { color: var(--ink); }
 
 /* 3D product */
 .stage { perspective: 1500px; margin: clamp(3rem, 7vw, 5rem) auto 0; max-width: 1000px; }
-.tilt { position: relative; transform-style: preserve-3d; transition: transform .15s ease-out; will-change: transform; animation: float 7s ease-in-out infinite; }
-.tilt.active { animation: none; }
-@keyframes float { 0%,100% { transform: rotateX(8deg) rotateY(-10deg) translateY(0); } 50% { transform: rotateX(5deg) rotateY(8deg) translateY(-14px); } }
+.tilt { position: relative; transform-style: preserve-3d; will-change: transform; }
 .shot { display: block; width: 100%; border-radius: 14px; border: 1px solid rgba(var(--accent-rgb), .35); box-shadow: 0 40px 90px -20px rgba(var(--accent-rgb), .30), 0 0 0 1px rgba(0,0,0,.6); }
 .glare { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; background: radial-gradient(circle at var(--gx,50%) var(--gy,0%), rgba(255,255,255,.16), transparent 50%); mix-blend-mode: screen; }
-.chip { position: absolute; padding: .45rem .9rem; border-radius: 999px; background: rgba(16,16,16,.92); border: 1px solid rgba(var(--accent-rgb), .5); color: var(--accent); font-size: .9rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
-.chip.a { top: 8%; right: -3%; transform: translateZ(90px); }
-.chip.b { bottom: 14%; left: -3%; transform: translateZ(70px); }
-.chip.c { bottom: -4%; right: 12%; transform: translateZ(110px); }
 .floor { height: 40px; margin: 1.5rem auto 0; width: 70%; background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), .35), transparent 70%); filter: blur(14px); }
 
 /* ticker */
@@ -135,12 +130,26 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 footer .links { display: flex; gap: 1.5rem; }
 footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
 
+
+#progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 100; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; box-shadow: 0 0 12px var(--accent); }
+.plan { position: relative; }
+.plan.off { opacity: .45; }
+.btn.disabled { cursor: not-allowed; background: transparent; color: var(--dim); animation: none; }
+.btn.disabled:hover { transform: none; border-color: var(--line); }
+@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.plan.best { border-color: transparent; background: linear-gradient(var(--panel), var(--panel)) padding-box, conic-gradient(from var(--ang), rgba(var(--accent-rgb), .15), var(--accent), rgba(var(--accent-rgb), .15) 40%, rgba(var(--accent-rgb), .15)) border-box; animation: spin-border 5s linear infinite; }
+@keyframes spin-border { to { --ang: 360deg; } }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.step { padding: 1.75rem; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.step b { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 1rem; border-radius: 50%; background: rgba(var(--accent-rgb), .14); border: 1px solid rgba(var(--accent-rgb), .4); color: var(--accent); }
+.step h3 { margin: 0 0 .3rem; font-size: 1.2rem; } .step p { margin: 0; color: var(--dim); }
+
 /* reveal */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
 .reveal.in { opacity: 1; transform: none; }
 .d1 { transition-delay: .08s; } .d2 { transition-delay: .16s; } .d3 { transition-delay: .24s; }
 
-@media (max-width: 820px) { nav { display: none; } .chip { display: none; } }
+@media (max-width: 820px) { nav { display: none; } }
 @media (max-width: 480px) { .head-cta .btn:not(.primary) { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -150,6 +159,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
 </style>
 </head>
 <body>
+<div id="progress" aria-hidden="true"></div>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div id="cursor-glow" aria-hidden="true"></div>
 
@@ -189,9 +199,6 @@ footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
         <div class="tilt" id="tilt">
           <img class="shot" src="assets/menu.png" alt="Havoc menu showing the visuals tab with ESP, crosshair and world settings" width="1053" height="567">
           <div class="glare"></div>
-          <span class="chip a">Player ESP</span>
-          <span class="chip b">Config system</span>
-          <span class="chip c">Legit and rage</span>
         </div>
         <div class="floor"></div>
       </div>
@@ -200,7 +207,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track" id="track">
-      <span>Player ESP</span><span>Box and skeleton</span><span>Tracers</span><span>Crosshair</span><span>Skybox changer</span><span>Color correction</span><span>Configs</span><span>Auto load</span><span>Custom keybind</span><span>Smooth menu</span>
+      <span>Configuration system</span><span>HUD editing</span><span>HB expander</span><span>Desync</span><span>Rage bot</span><span>Strafes</span><span>Advanced ESP</span><span>Soft aim</span><span>Legit configs</span><span>Fly</span><span>Speed</span><span>Infinite jump</span><span>Auto reload</span><span>Infinite zoom</span><span>Aspect ratio</span><span>Shared configs</span>
     </div>
   </div>
 
@@ -208,24 +215,40 @@ footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
     <div class="wrap">
       <div class="head reveal"><h2>Everything in one menu</h2><p>Five tabs, one clean interface.</p></div>
       <div class="grid">
-        <article class="card reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Player ESP</h3><p>Boxes, skeletons, health bars, names, distance and tracers with adjustable thickness and transparency.</p></article>
-        <article class="card reveal d1"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg></div><h3>Crosshair</h3><p>A custom crosshair with its own width, length, radius and spin animation.</p></article>
-        <article class="card reveal d2"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M5 19l1.500-1.500M17.500 6.500 19 5"/></svg></div><h3>World and lighting</h3><p>Fullbright, no fog, ambient override, skyboxes, saturation, contrast and brightness.</p></article>
-        <article class="card reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></div><h3>Configs</h3><p>Save, load and delete configs, then set one to auto load every time you start.</p></article>
-        <article class="card reveal d1"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h3>Legit and rage</h3><p>Separate tabs for each play style, so your settings never get mixed up.</p></article>
-        <article class="card reveal d2"><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></div><h3>Your menu, your way</h3><p>Pick easing styles, tween and drag speeds, a menu keybind and an optional watermark.</p></article>
+        <article class="card reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></div><h3>Configuration system</h3><p>Save, load and delete configs, and set one to auto load on startup.</p></article>
+        <article class="card reveal d1"><div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/></svg></div><h3>HUD editing</h3><p>Move and customize your HUD elements, including the watermark.</p></article>
+        <article class="card reveal d2"><div class="icon"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9v6M21 9v6"/></svg></div><h3>HB expander</h3><p>Expand hitboxes with adjustable settings.</p></article>
+        <article class="card reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="m12 3 2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/></svg></div><h3>Unique features</h3><p>Tools you will not find in other menus.</p></article>
+        <article class="card reveal d1"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6" stroke-dasharray="3 3"/></svg></div><h3>Desync</h3><p>Desync controls built into the rage tab.</p></article>
+        <article class="card reveal d2"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></div><h3>Rage bot</h3><p>A full rage bot with its own dedicated tab.</p></article>
+        <article class="card reveal"><div class="icon"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></div><h3>Strafes</h3><p>Strafe options for faster, smoother movement.</p></article>
+        <article class="card reveal d1"><div class="icon"><svg viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Advanced ESP and player visuals</h3><p>Boxes, skeletons, health bars, names, distance, tracers and more.</p></article>
+        <article class="card reveal d2"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg></div><h3>Soft aim and legit configs</h3><p>Subtle aim assist and ready-made legit setups.</p></article>
+        <article class="card reveal"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="14" cy="5" r="2"/><path d="m6 21 4-6 3 2 3-6-4-2-3 3-2-1M14 11l3 2h3"/></svg></div><h3>Player mods</h3><p>Walk speed, fly, jump power, infinite jump, auto reload, infinite zoom and aspect ratio.</p></article>
+        <article class="card reveal d1"><div class="icon"><svg viewBox="0 0 24 24"><path d="M17 18c-1.500 1-3.100 1.500-5 1.500S8.500 19 7 18c-2.500-2-3-6-2-11 1.500-1 3-1.500 4.500-1.700L10 6.500c1.300-.2 2.700-.2 4 0l.5-1.200C16 5.500 17.500 6 19 7c1 5 .5 9-2 11Z"/><circle cx="9.500" cy="12" r="1"/><circle cx="14.500" cy="12" r="1"/></svg></div><h3>Shared configs</h3><p>Share and download configs with everyone in our Discord server.</p></article>
+        <article class="card reveal d2"><div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.100a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1Z"/></svg></div><h3>Your menu, your way</h3><p>Easing styles, tween and drag speeds, and a custom menu keybind.</p></article>
       </div>
     </div>
   </section>
 
   <section id="pricing">
     <div class="wrap">
-      <div class="head reveal"><h2>Pick a plan</h2><p>Pay once for the length you want.</p></div>
-      <!-- TODO: edit plans, prices and features -->
-      <div class="plans">
-        <div class="plan reveal"><h3>Day</h3><div class="price">$X<small> / day</small></div><ul><li>Full menu access</li><li>All configs</li><li>Discord support</li></ul><a class="btn" data-link="purchase" href="#">Purchase</a></div>
-        <div class="plan best reveal d1"><span class="tag">Most popular</span><h3>Month</h3><div class="price">$X<small> / month</small></div><ul><li>Full menu access</li><li>All configs</li><li>Discord support</li><li>Priority updates</li></ul><a class="btn primary" data-link="purchase" href="#">Purchase</a></div>
-        <div class="plan reveal d2"><h3>Lifetime</h3><div class="price">$X<small> once</small></div><ul><li>Full menu access</li><li>All configs</li><li>Discord support</li><li>Every future update</li></ul><a class="btn" data-link="purchase" href="#">Purchase</a></div>
+      <div class="head reveal"><h2>Pick a plan</h2><p>One payment. Yours for good.</p></div>
+            <div class="plans">
+        <div class="plan off reveal"><h3>Day</h3><div class="price">N/A</div><ul><li>Currently unavailable</li></ul><span class="btn disabled" aria-disabled="true">Unavailable</span></div>
+        <div class="plan off reveal d1"><h3>Month</h3><div class="price">N/A</div><ul><li>Currently unavailable</li></ul><span class="btn disabled" aria-disabled="true">Unavailable</span></div>
+        <div class="plan best reveal d2"><span class="tag">Most popular</span><h3>Lifetime</h3><div class="price">$5<small> once</small></div><ul><li>Full menu access</li><li>Shared configs in our Discord</li><li>Every future update</li><li>Discord support</li></ul><a class="btn primary" data-link="purchase" href="#">Purchase</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="wrap">
+      <div class="head reveal"><h2>Get started in minutes</h2></div>
+      <div class="steps">
+        <div class="step reveal"><b>1</b><h3>Purchase</h3><p>Pick the lifetime plan and check out.</p></div>
+        <div class="step reveal d1"><b>2</b><h3>Join the Discord</h3><p>Get your access and meet the community.</p></div>
+        <div class="step reveal d2"><b>3</b><h3>Load a config</h3><p>Grab a shared config and start playing.</p></div>
       </div>
     </div>
   </section>
@@ -235,7 +258,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
       <div class="head reveal"><h2>Questions</h2></div>
       <!-- TODO: edit questions and answers -->
       <div class="faq reveal">
-        <details><summary>How do I get access after paying?</summary><p>Your key is sent to you right after checkout. Join the Discord if you need help.</p></details>
+        <details><summary>How do I get access after paying?</summary><p>Join the Discord after checkout and we will get you set up.</p></details>
         <details><summary>Can I save my settings?</summary><p>Yes. The config system saves, loads and auto loads your setups.</p></details>
         <details><summary>Where do I get support?</summary><p>Open a ticket in the Discord server.</p></details>
       </div>
@@ -267,7 +290,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
 /* ===== EDIT YOUR LINKS HERE ===== */
 var LINKS = {
   purchase: "",  // e.g. "https://your-store.com/havoc". Leave empty to scroll to pricing.
-  discord:  ""   // e.g. "https://discord.gg/yourinvite"
+  discord:  "https://discord.gg/5NEEJ2KMkb"
 };
 
 (function () {
@@ -308,18 +331,39 @@ var LINKS = {
   var glow = document.getElementById("cursor-glow"), gx = innerWidth / 2, gy = innerHeight / 3, tx = gx, ty = gy;
   addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; });
 
-  // 3D tilt
-  var stage = document.getElementById("stage"), tilt = document.getElementById("tilt"), glare = tilt.querySelector(".glare");
-  if (!reduce) {
-    stage.addEventListener("pointermove", function (e) {
-      var r = stage.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      tilt.classList.add("active");
-      tilt.style.transform = "rotateX(" + ((.5 - py) * 18) + "deg) rotateY(" + ((px - .5) * 24) + "deg)";
-      glare.style.setProperty("--gx", (px * 100) + "%"); glare.style.setProperty("--gy", (py * 100) + "%");
-    });
-    stage.addEventListener("pointerleave", function () { tilt.classList.remove("active"); tilt.style.transform = ""; });
+  // 3D tilt: smooth follow with idle sway
+  var stage = document.getElementById("stage"), tilt = document.getElementById("tilt"), glare = tilt.querySelector(".glare"), floor = stage.querySelector(".floor");
+  var hov = false, tRX = 0, tRY = 0, cRX = 6, cRY = -8, tS = 1, cS = 1;
+  stage.addEventListener("pointermove", function (e) {
+    var r = stage.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    hov = true; tRX = (.5 - py) * 22; tRY = (px - .5) * 30; tS = 1.04;
+    glare.style.setProperty("--gx", (px * 100) + "%"); glare.style.setProperty("--gy", (py * 100) + "%");
+  });
+  stage.addEventListener("pointerleave", function () { hov = false; tS = 1; });
+  function tiltStep(t) {
+    if (!hov) { tRX = 6 + Math.sin(t / 1800) * 3; tRY = Math.sin(t / 2600) * 9; }
+    cRX += (tRX - cRX) * .1; cRY += (tRY - cRY) * .1; cS += (tS - cS) * .1;
+    tilt.style.transform = "rotateX(" + cRX.toFixed(2) + "deg) rotateY(" + cRY.toFixed(2) + "deg) scale(" + cS.toFixed(3) + ")";
+    floor.style.transform = "translateX(" + (cRY * -4).toFixed(1) + "px) scaleX(" + (1 - Math.abs(cRY) / 120).toFixed(3) + ")";
   }
 
+  // magnetic buttons
+  document.querySelectorAll(".btn:not(.disabled)").forEach(function (b) {
+    b.addEventListener("pointermove", function (e) {
+      var r = b.getBoundingClientRect();
+      b.style.setProperty("--bx", ((e.clientX - r.left - r.width / 2) * .22) + "px");
+      b.style.setProperty("--by", ((e.clientY - r.top - r.height / 2) * .35) + "px");
+    });
+    b.addEventListener("pointerleave", function () { b.style.setProperty("--bx", "0px"); b.style.setProperty("--by", "0px"); });
+  });
+
+  // scroll progress
+  var prog = document.getElementById("progress");
+  function onScroll() { var h = document.documentElement.scrollHeight - innerHeight; prog.style.transform = "scaleX(" + (h > 0 ? scrollY / h : 0) + ")"; }
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  var h1 = document.querySelector(".hero h1"), spinEl = document.querySelector(".spinner");
+  
   // particle background
   var cv = document.getElementById("bg"), ctx = cv.getContext("2d"), W, H, pts = [], N;
   function size() {
@@ -331,6 +375,10 @@ var LINKS = {
   function loop(t) {
     if (t - last >= 1000 / 24) { last = t; f = (f + 1) % 75; show(f); }
     gx += (tx - gx) * .08; gy += (ty - gy) * .08;
+    tiltStep(t);
+    var ox = (gx - W / 2) / W, oy = (gy - H / 2) / H;
+    h1.style.transform = "translate(" + (ox * -18).toFixed(1) + "px," + (oy * -10).toFixed(1) + "px)";
+    spinEl.style.transform = "translate(" + (ox * 26).toFixed(1) + "px," + (oy * 14).toFixed(1) + "px)";
     glow.style.transform = "translate(" + (gx - 300) + "px," + (gy - 300) + "px)";
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < pts.length; i++) {
